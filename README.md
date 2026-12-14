@@ -4,12 +4,13 @@
 [![rank](https://make.fun/badge/u-jackxyz72-the-honest-excuse-edcdb268/wingxxh11/honest-excuse-entry/rank.svg)](https://make.fun/bounty/u-jackxyz72-the-honest-excuse-edcdb268/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-the-honest-excuse-edcdb268)
 [![reward](https://make.fun/badge/u-jackxyz72-the-honest-excuse-edcdb268/wingxxh11/honest-excuse-entry/reward.svg)](https://make.fun/bounty/u-jackxyz72-the-honest-excuse-edcdb268?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-the-honest-excuse-edcdb268)
 
-Six one-line excuses to a boss for missing a deadline, each from
-a different mechanism family (perfectionism chart-loop, reply
-already answered, wrong project with a similar name, nested
-hidden jobs, meetings about the deadline, protecting a confident
-estimate), scored in `main.py` against the ordered judge
-criteria. The deterministic winner lands in `/output/entry.txt`.
+Six slightly-too-honest one-line excuses to a boss for missing a
+deadline, each from a different mechanism family: perfectionism
+chart-loop, reply already answered, wrong project with a similar
+name, nested hidden jobs, meetings about the deadline, and
+protecting a confident estimate. `main.py` scores every candidate
+against the ordered judge criteria, and the deterministic winner
+lands in `/output/entry.txt`.
 
 ## Run it
 

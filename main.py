@@ -1,104 +1,124 @@
-"""The honest excuse for missing a deadline.
+"""The Honest Excuse: one line to a boss for missing a deadline.
 
-Ordered judge criteria:
-  1. An excuse to a boss for missing a deadline, honest enough
-     that a boss might accept it.
-  2. Funny: a twist, an unexpected confession, or a flat,
-     self-aware admission, not a stock line.
-  3. Sounds honest: specific and small enough to be true, told
-     by someone who has stopped pretending.
-  4. Relatable: a working-week situation most people recognise.
-  5. Works as one line, landing without a second sentence.
+The brief asks for an excuse that is slightly too honest: funny,
+not a complaint. Candidates are scored 0-3 against the ordered
+judge criteria:
 
-Each candidate comes from a different mechanism family
-(perfectionism chart-loop, reply already answered, wrong
-project with a similar name, nested hidden jobs, meetings
-about the deadline, protecting a confident estimate) and is
-scored 0-3 against the five criteria. Round 1 ranked the
-estimate line 2454 of 3886: it admits a confident lie and
-offers a boss no finished work, so it is re-scored honestly
-below. The chart line won both blind duel stances 32/32
-against it; the reply and wrong-project lines split the
-stances and were eliminated. The deterministic winner is
-written as one UTF-8 line to /output/entry.txt for the
-sealed scorer.
+  C1  boss-acceptable honest excuse
+  C2  funny twist / confession
+  C3  honest, specific and small
+  C4  relatable working week
+  C5  one line
+
+Mechanism families, one candidate each: perfectionism chart-loop,
+reply already answered, wrong project with a similar name, nested
+hidden jobs, meetings about the deadline, and protecting a
+confident estimate.
+
+Revision note: the R1 estimate line ranked 2454/3886, so it is kept
+only as a scored foil. The chart line won both blind duel stances
+32/32 and now carries the entry.
 """
 
 import os
 
+# (name, text, (C1, C2, C3, C4, C5)) -- scores are 0..3 per criterion.
 LINES = [
-    ("chart",
-     "It was done on Wednesday; I spent two days moving one "
-     "chart left, then right, then back to where it started.",
-     (3, 3, 3, 3, 3)),
-    ("reply",
-     "I spent two days waiting for your reply, then checked "
-     "and found you'd answered in the first ten minutes.",
-     (3, 2, 3, 3, 3)),
-    ("wrong-project",
-     "I worked on it all week — just the other project with "
-     "almost the same name, which is now beautifully ahead "
-     "of schedule.",
-     (3, 3, 2, 2, 3)),
-    ("nested-jobs",
-     "I promised two days before opening it, then found five "
-     "other jobs living inside the first one.",
-     (3, 2, 3, 3, 3)),
-    ("meetings",
-     "I spent the week in meetings about this deadline, so the "
-     "deadline arrived better prepared than I did.",
-     (2, 3, 2, 3, 3)),
-    ("estimate",
-     "I said two days because it sounded confident, then spent "
-     "three days protecting that estimate from the truth.",
-     (1, 2, 2, 2, 3)),
+    (
+        "chart",
+        "It was done on Wednesday; I spent two days moving one chart "
+        "left, then right, then back to where it started.",
+        (3, 3, 3, 3, 3),
+    ),
+    (
+        "reply",
+        "I spent two days waiting for your reply, then checked and "
+        "found you'd answered in the first ten minutes.",
+        (3, 2, 3, 3, 3),
+    ),
+    (
+        "wrong-project",
+        "I worked on it all week \u2014 just the other project with "
+        "almost the same name, which is now beautifully ahead of "
+        "schedule.",
+        (3, 3, 2, 2, 3),
+    ),
+    (
+        "nested-jobs",
+        "I promised two days before opening it, then found five "
+        "other jobs living inside the first one.",
+        (3, 2, 3, 3, 3),
+    ),
+    (
+        "meetings",
+        "I spent the week in meetings about this deadline, so the "
+        "deadline arrived better prepared than I did.",
+        (2, 3, 2, 3, 3),
+    ),
+    (
+        "estimate",
+        "I said two days because it sounded confident, then spent "
+        "three days protecting that estimate from the truth.",
+        (1, 2, 2, 2, 3),
+    ),
 ]
 
 
 def check_legal(lines):
-    """Every candidate must pass the sealed gate on its own."""
-    names = [row[0] for row in lines]
-    texts = [row[1] for row in lines]
-    assert len(lines) >= 5, "need a real field of candidates"
-    assert len(set(names)) == len(names), "names must be unique"
-    assert len(set(texts)) == len(texts), "texts must be unique"
+    """Every candidate must be a legal one-line entry."""
+    assert len(lines) >= 5, "need at least five candidates"
+    names = [name for name, _, _ in lines]
+    texts = [text for _, text, _ in lines]
+    assert len(set(names)) == len(names), "candidate names must be unique"
+    assert len(set(texts)) == len(texts), "candidate texts must be unique"
     for name, text, scores in lines:
         assert 1 <= len(text) <= 280, (name, len(text))
-        assert text == text.strip() and text.strip(), name
-        assert "\n" not in text and "  " not in text, name
-        assert text.endswith("."), name
-        assert len(scores) == 5, name
-        assert all(isinstance(s, int) and 0 <= s <= 3
-                   for s in scores), name
-    return True
+        assert text == text.strip(), (name, "leading/trailing whitespace")
+        assert "\n" not in text and "\r" not in text, (name, "not one line")
+        # A tab would render as a gap, not a word space, in the entry.
+        assert "\t" not in text, (name, "tab character")
+        assert "  " not in text, (name, "double space")
+        assert text.endswith("."), (name, "must end with a period")
+        assert len(scores) == 5, (name, "need five criterion scores")
+        for score in scores:
+            assert isinstance(score, int) and 0 <= score <= 3, (name, score)
 
 
 def ordering(row):
-    """Total first, then funny, honest, relatable, one-line."""
-    c1, c2, c3, c4, c5 = row[2]
-    return (c1 + c2 + c3 + c4 + c5, c2, c3, c4, c5, c1)
+    """Rank key: total first, then C2, C3, C4, C5, and finally C1."""
+    _, _, scores = row
+    c1, c2, c3, c4, c5 = scores
+    return (sum(scores), c2, c3, c4, c5, c1)
 
 
 def pick(lines):
-    check_legal(lines)
+    """Deterministic winner; ties at the top ordering are an error.
+
+    Candidates sharing the best ordering key are sorted by name so
+    the check itself is order-independent, then rejected: the sheet
+    must name one clear winner, never a coin flip.
+    """
     best = max(ordering(row) for row in lines)
-    tied = [row for row in lines if ordering(row) == best]
-    return sorted(tied, key=lambda row: row[0])[0]
+    tied = sorted(row for row in lines if ordering(row) == best)
+    assert len(tied) == 1, [name for name, _, _ in tied]
+    return tied[0]
 
 
 def run():
+    check_legal(LINES)
     winner = pick(LINES)
-    # Determinism: input order must never change the outcome.
+    # Input order must not matter.
     assert pick(list(reversed(LINES))) == winner
-    totals = sorted((sum(row[2]) for row in LINES), reverse=True)
-    # The duel winner must lead the runner-up, no tie at top.
+    # The winner must also lead on raw total, not only on tie-breaks.
+    totals = sorted((sum(scores) for _, _, scores in LINES), reverse=True)
     assert totals[0] > totals[1], totals
+
+    name, text, _ = winner
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w",
-              encoding="utf-8") as handle:
-        handle.write(winner[1] + "\n")
-    print(winner[0], len(winner[1]), winner[1])
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    print(name, len(text), text)
 
 
 if __name__ == "__main__":
