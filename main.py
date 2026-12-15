@@ -10,14 +10,17 @@ judge criteria:
   C4  relatable working week
   C5  one line
 
-Mechanism families, one candidate each: perfectionism chart-loop,
-reply already answered, wrong project with a similar name, nested
-hidden jobs, meetings about the deadline, and protecting a
-confident estimate.
+Mechanism families, one candidate each: finished work sent to a
+departed contact, perfectionism chart-loop, reply already answered,
+wrong project with a similar name, nested hidden jobs, meetings
+about the deadline, and protecting a confident estimate.
 
 Revision note: the R1 estimate line ranked 2454/3886, so it is kept
-only as a scored foil. The chart line won both blind duel stances
-32/32 and now carries the entry.
+only as a scored foil. The chart line carried R2 and ranked
+1566/5184, so it too is demoted to a foil. The new family --
+finished work sent to a departed contact, then politely waiting
+for thanks -- won both blind duel stances 32/32 and 32/32 against
+the chart line and now carries the entry.
 """
 
 import os
@@ -25,10 +28,16 @@ import os
 # (name, text, (C1, C2, C3, C4, C5)) -- scores are 0..3 per criterion.
 LINES = [
     (
+        "sent-to-quit-contact",
+        "The report was finished Thursday \u2014 I sent it to the client "
+        "contact who quit in March and waited politely for her thanks.",
+        (3, 3, 3, 3, 3),
+    ),
+    (
         "chart",
         "It was done on Wednesday; I spent two days moving one chart "
         "left, then right, then back to where it started.",
-        (3, 3, 3, 3, 3),
+        (3, 2, 3, 3, 3),
     ),
     (
         "reply",
